@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent, type ReactNode } from "react";
 
 type UploadKnowledgeDialogProps = {
@@ -51,10 +52,20 @@ export function UploadKnowledgeDialog({
 
         <form onSubmit={handleSubmit} className="space-y-4 px-5 py-5">
           <Field id="upload-name" label="文件名称">
-            <input id="upload-name" name="name" type="text" className={fieldClassName} />
+            <input
+              id="upload-name"
+              name="name"
+              type="text"
+              className={fieldClassName}
+            />
           </Field>
           <Field id="upload-type" label="文件类型">
-            <input id="upload-type" name="type" type="text" className={fieldClassName} />
+            <input
+              id="upload-type"
+              name="type"
+              type="text"
+              className={fieldClassName}
+            />
           </Field>
           <Field id="upload-authority" label="制定或发布机关">
             <input
@@ -99,7 +110,7 @@ export function UploadKnowledgeDialog({
           </Field>
 
           <div className="rounded-sm border border-dashed border-border bg-[#f7f9fb] px-4 py-6 text-center text-sm text-muted">
-            当前仅为界面演示，暂未接入文件上传功能
+            当前仅为界面演示，暂未接入文件上传功能。可先进入导入预览，在浏览器本地完成切分核验。
           </div>
 
           {message ? (
@@ -108,7 +119,7 @@ export function UploadKnowledgeDialog({
             </p>
           ) : null}
 
-          <div className="flex justify-end gap-3 pt-2">
+          <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={onClose}
@@ -116,9 +127,17 @@ export function UploadKnowledgeDialog({
             >
               取消
             </button>
+            <Link
+              href="/knowledge/import"
+              onClick={onClose}
+              className="inline-flex h-10 items-center justify-center rounded-sm border border-accent bg-background px-4 text-sm font-medium text-accent hover:bg-[#e8eef5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              进入导入预览
+            </Link>
             <button
               type="submit"
-              className="inline-flex h-10 items-center justify-center rounded-sm bg-accent px-4 text-sm font-medium text-white hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              disabled
+              className="inline-flex h-10 items-center justify-center rounded-sm bg-[#d9e0e8] px-4 text-sm font-medium text-muted disabled:cursor-not-allowed"
             >
               确认上传
             </button>

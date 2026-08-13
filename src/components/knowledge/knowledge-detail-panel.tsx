@@ -1,4 +1,3 @@
-import { CASE_DEMO_DISCLAIMER } from "@/data/knowledge-demo";
 import type { CaseItem, RegulationItem, RuleItem } from "@/types/knowledge";
 import {
   StatusBadge,
@@ -97,7 +96,9 @@ export function KnowledgeDetailPanel(props: KnowledgeDetailPanelProps) {
             role="note"
             className="rounded-sm border border-dashed border-border bg-[#f7f9fb] px-3 py-2 text-xs text-muted"
           >
-            {CASE_DEMO_DISCLAIMER}
+            {props.item.sourceStatus === "演示数据，尚未核验"
+              ? "界面演示数据，尚未进行真实案例来源核验，不得作为正式法律依据。"
+              : "请结合官方来源核验后再引用本案例。"}
           </p>
         </div>
       ) : null}

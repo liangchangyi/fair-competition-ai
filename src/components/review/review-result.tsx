@@ -27,6 +27,13 @@ export function ReviewResult() {
 
   return (
     <div className="space-y-4">
+      <p
+        role="note"
+        className="rounded-sm border border-dashed border-border bg-[#f7f9fb] px-3 py-2.5 text-xs leading-6 text-muted"
+      >
+        当前结果为静态界面演示，不是本次任务的真实AI审查结果。
+      </p>
+
       <ReviewSummary
         stats={DEMO_REVIEW_SUMMARY}
         disclaimer={DEMO_REVIEW_DISCLAIMER}

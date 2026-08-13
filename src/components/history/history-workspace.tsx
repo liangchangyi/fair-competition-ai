@@ -1,81 +1,45 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import {
-  DEMO_HISTORY_RECORDS,
-  HISTORY_PAGE_HINT,
-  HISTORY_STATS,
-} from "@/data/history-demo";
-import type { HistorySortOption, OverallRisk } from "@/types/history";
+import { useRouter } from "next/navigation";
+import type { HistoryListFilters } from "@/lib/history/filter-params";
+import type { HistoryRecord, HistoryStat } from "@/types/history";
 import { HistoryCardList } from "./history-card-list";
-import { HistoryDetailPanel } from "./history-detail-panel";
 import { HistoryEmptyState } from "./history-empty-state";
+import { HistoryPagination } from "./history-pagination";
 import { HistoryStats } from "./history-stats";
-import {
-  HistoryToolbar,
-  type HistoryToolbarState,
-} from "./history-toolbar";
+import { HistoryToolbar } from "./history-toolbar";
 import { HistoryTable } from "./history-table";
 
-const INITIAL_TOOLBAR: HistoryToolbarState = {
-  search: "",
-  status: "",
-  risk: "",
-  policyType: "",
-  sort: "created-desc",
+type HistoryWorkspaceProps = {
+  records: readonly HistoryRecord[];
+  totalCount: number;
+  page: number;
+  pageSize: number;
+  filters: HistoryListFilters;
+  stats: readonly HistoryStat[];
+  queryError: string | null;
+  queryErrorCode: string | null;
+  resultsError: string | null;
+  hasAnyRecords: boolean;
 };
 
-const RISK_RANK: Record<OverallRisk, number> = {
-  较高: 5,
-  不确定: 4,
-  较低: 3,
-  分析中: 2,
-  未生成: 1,
-};
-
-export function HistoryWorkspace() {
-  const [toolbar, setToolbar] = useState<HistoryToolbarState>(INITIAL_TOOLBAR);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [rerunMessage, setRerunMessage] = useState("");
-
-  const filteredRecords = useMemo(() => {
-    const query = toolbar.search.trim().toLowerCase();
-
-    const filtered = DEMO_HISTORY_RECORDS.filter((record) => {
-      const matchesSearch =
-        query.length === 0 ||
-        record.taskId.toLowerCase().includes(query) ||
-        record.policyName.toLowerCase().includes(query) ||
-        record.authority.toLowerCase().includes(query);
-      const matchesStatus =
-        !toolbar.status || record.status === toolbar.status;
-      const matchesRisk = !toolbar.risk || record.overallRisk === toolbar.risk;
-      const matchesType =
-        !toolbar.policyType || record.policyType === toolbar.policyType;
-      return matchesSearch && matchesStatus && matchesRisk && matchesType;
-    });
-
-    return sortRecords(filtered, toolbar.sort);
-  }, [toolbar]);
-
-  const selectedRecord = selectedId
-    ? DEMO_HISTORY_RECORDS.find((record) => record.id === selectedId)
-    : undefined;
-
-  function handleRerun(id: string) {
-    const record = DEMO_HISTORY_RECORDS.find((item) => item.id === id);
-    setRerunMessage(
-      record
-        ? `已收到重新审查请求（演示）：${record.taskId}。当前未接入后端，不会真正重新执行审查。`
-        : "已收到重新审查请求（演示）。当前未接入后端。",
-    );
-  }
+export function HistoryWorkspace({
+  records,
+  totalCount,
+  page,
+  pageSize,
+  filters,
+  stats,
+  queryError,
+  queryErrorCode,
+  resultsError,
+  hasAnyRecords,
+}: HistoryWorkspaceProps) {
+  const router = useRouter();
 
   function handleClearFilters() {
-    setToolbar(INITIAL_TOOLBAR);
-    setSelectedId(null);
-    setRerunMessage("");
+    router.push("/history");
   }
 
   return (
@@ -87,10 +51,10 @@ export function HistoryWorkspace() {
               审查记录
             </h1>
             <p className="mt-2 max-w-3xl text-sm leading-7 text-muted">
-              查看、筛选和复核历史政策措施初步审查任务
+              查看、筛选和复核历史政策措施初步审查任务。待复核记录请点击「去复核」。
             </p>
             <p role="note" className="mt-2 text-xs leading-6 text-muted">
-              {HISTORY_PAGE_HINT}
+              当前审查记录来自Supabase数据库，仅显示当前登录用户的数据。
             </p>
           </div>
 
@@ -104,67 +68,74 @@ export function HistoryWorkspace() {
       </header>
 
       <div className="space-y-5 px-4 py-5 sm:px-6">
-        <HistoryStats stats={HISTORY_STATS} />
+        {queryError ? (
+          <div
+            role="alert"
+            className="rounded-sm border border-[#d4b5b5] bg-[#f7ecec] px-4 py-4"
+          >
+            <p className="text-sm text-[#7a3030]">{queryError}</p>
+            {queryErrorCode ? (
+              <p className="mt-1 text-xs text-[#7a3030]">
+                安全错误代码：{queryErrorCode}
+              </p>
+            ) : null}
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Link
+                href="/review"
+                className="inline-flex h-9 items-center justify-center rounded-sm bg-accent px-3 text-sm font-medium text-white hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                前往政策审查
+              </Link>
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="inline-flex h-9 items-center justify-center rounded-sm border border-border bg-surface px-3 text-sm text-foreground hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                刷新页面
+              </button>
+            </div>
+          </div>
+        ) : null}
 
-        <HistoryToolbar value={toolbar} onChange={setToolbar} />
-
-        {rerunMessage ? (
+        {resultsError && !queryError ? (
           <p
             role="status"
-            className="rounded-sm border border-border bg-[#e8eef5] px-3 py-2.5 text-sm text-accent"
+            className="rounded-sm border border-[#d6c7a1] bg-[#f7f1e4] px-3 py-2.5 text-sm text-[#7a5b20]"
           >
-            {rerunMessage}
+            {resultsError}
           </p>
         ) : null}
 
-        {filteredRecords.length === 0 ? (
-          <HistoryEmptyState onClear={handleClearFilters} />
-        ) : (
-          <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(280px,360px)]">
-            <section className="rounded-sm border border-border bg-surface px-3 py-4 sm:px-4">
-              <HistoryTable
-                records={filteredRecords}
-                onViewDetail={setSelectedId}
-                onRerun={handleRerun}
-              />
-              <HistoryCardList
-                records={filteredRecords}
-                onViewDetail={setSelectedId}
-                onRerun={handleRerun}
-              />
-            </section>
+        {!queryError ? <HistoryStats stats={stats} /> : null}
 
-            {selectedRecord ? (
-              <HistoryDetailPanel
-                record={selectedRecord}
-                onClose={() => setSelectedId(null)}
-              />
-            ) : null}
-          </div>
-        )}
+        {!queryError ? (
+          <HistoryToolbar filters={filters} totalCount={totalCount} />
+        ) : null}
+
+        {!queryError && !hasAnyRecords ? (
+          <HistoryEmptyState variant="no-records" />
+        ) : null}
+
+        {!queryError && hasAnyRecords && totalCount === 0 ? (
+          <HistoryEmptyState
+            variant="filtered"
+            onClear={handleClearFilters}
+          />
+        ) : null}
+
+        {!queryError && records.length > 0 ? (
+          <section className="rounded-sm border border-border bg-surface px-3 py-4 sm:px-4">
+            <HistoryTable records={records} />
+            <HistoryCardList records={records} />
+            <HistoryPagination
+              filters={filters}
+              totalCount={totalCount}
+              page={page}
+              pageSize={pageSize}
+            />
+          </section>
+        ) : null}
       </div>
     </div>
   );
-}
-
-function sortRecords(
-  records: readonly (typeof DEMO_HISTORY_RECORDS)[number][],
-  sort: HistorySortOption,
-) {
-  const next = [...records];
-
-  if (sort === "created-asc") {
-    next.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-    return next;
-  }
-
-  if (sort === "risk-desc") {
-    next.sort(
-      (a, b) => RISK_RANK[b.overallRisk] - RISK_RANK[a.overallRisk],
-    );
-    return next;
-  }
-
-  next.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  return next;
 }

@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { ReviewDashboardSection } from "@/components/dashboard/review-dashboard-section";
+
+export const dynamic = "force-dynamic";
 
 const principles = [
   {
@@ -27,7 +30,7 @@ export default function Home() {
         className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:linear-gradient(to_right,var(--line)_1px,transparent_1px),linear-gradient(to_bottom,var(--line)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]"
       />
 
-      <main className="relative z-10 mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center px-6 py-16 sm:px-10 sm:py-20">
+      <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col px-6 py-10 sm:px-10 sm:py-12">
         <section className="flex flex-col items-start gap-8 sm:gap-10">
           <div className="flex flex-col gap-5">
             <h1 className="font-serif text-4xl font-bold tracking-wide text-accent sm:text-5xl md:text-6xl">
@@ -54,9 +57,13 @@ export default function Home() {
           </div>
         </section>
 
+        <div className="mt-10 sm:mt-12">
+          <ReviewDashboardSection />
+        </div>
+
         <section
           aria-label="产品原则"
-          className="mt-16 border-t border-border pt-10 sm:mt-20"
+          className="mt-12 border-t border-border pt-10 sm:mt-14"
         >
           <ul className="grid gap-8 sm:grid-cols-3 sm:gap-10">
             {principles.map((item) => (

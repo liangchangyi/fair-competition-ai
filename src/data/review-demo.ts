@@ -62,7 +62,7 @@ export const DEMO_REVIEW_SUMMARY: ReviewSummaryStats = {
 };
 
 export const DEMO_REVIEW_DISCLAIMER =
-  "当前结果为静态界面演示，不代表正式法律结论。";
+  "当前结果为静态界面演示，不是本次任务的真实AI审查结果。";
 
 export const DEMO_SCOPE = {
   content:

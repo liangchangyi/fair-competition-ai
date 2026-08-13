@@ -18,6 +18,7 @@ function statusTone(status: ReviewStatus): BadgeTone {
   if (status === "已完成") return "success";
   if (status === "待补充资料") return "warning";
   if (status === "处理中") return "accent";
+  if (status === "草稿") return "neutral";
   return "danger";
 }
 
@@ -37,7 +38,14 @@ type RiskLevelBadgeProps = {
 
 function riskTone(risk: string): BadgeTone {
   if (risk === "较高") return "danger";
-  if (risk === "不确定" || risk === "分析中") return "warning";
+  if (
+    risk === "中等" ||
+    risk === "不确定" ||
+    risk === "分析中" ||
+    risk === "证据不足"
+  ) {
+    return "warning";
+  }
   if (risk === "较低") return "success";
   return "neutral";
 }
